@@ -1,0 +1,32 @@
+/* Fictional documents and reusable cabinet presets; loaded without fetch or modules. */
+window.DMS_DATA = (() => {
+  const categories={
+    organisation:{name:'Bereiche',root:true},org21:{name:'21 · Finanzen',parent:'organisation'},org10:{name:'10 · Zentrale Dienste',parent:'organisation'},
+    dokumentart:{name:'Dokumentart',root:true},rechnungen:{name:'Rechnungen',parent:'dokumentart'},vertraege:{name:'Verträge',parent:'dokumentart'},mitteilungen:{name:'Mitteilungen',parent:'dokumentart'},
+    themen:{name:'Themen',root:true},beschaffung:{name:'Beschaffung',parent:'themen'},verwaltung:{name:'Verwaltung',parent:'themen'},it:{name:'IT & Digitalisierung',parent:'themen'},gebaeude:{name:'Gebäude & Räume',parent:'themen'}
+  };
+  const profiles={anna:{name:'Anna',label:'Sachbearbeitung',admin:true,rights:['org21','rechnungen','vertraege','mitteilungen','beschaffung','it','gebaeude']},ben:{name:'Ben',label:'Posteingang',rights:['org10','rechnungen','mitteilungen','verwaltung','it','gebaeude']}};
+  function documents(){
+    const docs=[
+      {id:'r1',title:'Büroausstattung · Vertragsrechnung',ref:'RE-2026-0842',date:'10.12.2026',cats:['org21','rechnungen','vertraege'],vendor:'NORDWERK',description:'Ergonomische Arbeitsplatzausstattung. Drei höhenverstellbare Schreibtische und passende Bürostühle. Gesamtbetrag 2.480,00 Euro.',pdf:'rechnung-buero.pdf'},
+      {id:'v1',title:'Wartungsvertrag Kopiersysteme',ref:'VT-2026-0128',date:'09.12.2026',cats:['org21','vertraege'],vendor:'PAPIER & PARTNER',description:'Wartung und Service für Kopiersysteme. Laufzeit 2027, jährliche Servicepauschale 1.200,00 Euro.',pdf:'vertrag-wartung.pdf'},
+      {id:'r2',title:'IT-Service · Dezember',ref:'RE-2026-0836',date:'08.12.2026',cats:['org21','rechnungen','it'],vendor:'STADTWERK DIGITAL',description:'Betreuung der IT-Arbeitsplätze im Dezember. Netzwerk und Softwarepflege. Gesamtbetrag 860,00 Euro.',pdf:'rechnung-it.pdf'},
+      {id:'v2',title:'Rahmenvertrag Büromaterial',ref:'VT-2026-0114',date:'07.12.2026',cats:['org21','vertraege'],vendor:'KONTOR',description:'Rahmenvereinbarung für Verbrauchsmaterial, Papier, Stifte und Ordner. Lieferung nach Abruf.',pdf:'vertrag-material.pdf'},
+      {id:'move',title:'Beschaffung · Neue Arbeitsplätze',ref:'BS-2026-0042',date:'11.12.2026',cats:['org21','beschaffung'],vendor:'21 · FINANZEN',description:'Drei neue Arbeitsplätze. Weitergabe an die zentralen Dienste zur Bearbeitung. Bitte Beschaffung sichten und zuordnen.',pdf:'beschaffung.pdf'},
+      {id:'in1',title:'Raumnutzung · Abstimmung',ref:'PE-2026-0191',date:'10.12.2026',cats:[],vendor:'10 · ZENTRALE DIENSTE',description:'Bitte um Abstimmung der Raumnutzung. Besprechungsraum im zweiten Obergeschoss für einen Workshop reservieren.',pdf:'raumnutzung.pdf'}
+    ];
+    const subjects=[['Monitorlieferung','Zwei 27-Zoll-Monitore für barrierearme Arbeitsplätze. Lieferung und Installation.','it'],['Reinigung Verwaltungsgebäude','Unterhaltsreinigung im Hauptgebäude, einschließlich Fenster und Besprechungsräume.','gebaeude'],['Netzwerkmodernisierung','Austausch der Netzwerkkomponenten und Einrichtung eines sicheren Gastzugangs.','it'],['Besprechungsräume','Abstimmung von Raumbuchungen, Ausstattung und Workshop-Terminen.','gebaeude'],['Softwarelizenzen','Verlängerung der Lizenzen für digitale Aktenführung und Tabellenbearbeitung.','it'],['Energie & Beleuchtung','Austausch der Flurbeleuchtung durch sparsame LED-Leuchten.','gebaeude'],['Telefonie','Servicevereinbarung für Telefonanlage und mobile Endgeräte.','it'],['Arbeitsplatzmöbel','Ergonomische Bürostühle, Schreibtische und abschließbare Rollcontainer.','gebaeude'],['Archivdigitalisierung','Scannen von Altakten und Prüfung der Vollständigkeit des digitalen Archivs.','it'],['Schließanlage','Schlüsselverwaltung und Wartung der zentralen Schließanlage.','gebaeude'],['Drucker & Zubehör','Toner, Ersatzteile und Wartung der Drucker auf allen Etagen.','it'],['Umzug Projektteam','Koordination des internen Umzugs und Übergabe der neuen Arbeitsräume.','gebaeude']];
+    for(const [dept,offset] of [['org21',0],['org10',1]])for(let i=0;i<18;i++){
+      const [subject,body,topic]=subjects[i%subjects.length],type=['rechnungen','vertraege','mitteilungen'][(i+offset)%3],label={rechnungen:'Rechnung',vertraege:'Vereinbarung',mitteilungen:'Notiz'}[type];
+      docs.push({id:`seed-${dept}-${i}`,title:`${subject} · ${label}${i>=12?' / Folgeauftrag':''}`,ref:`${dept==='org21'?'FI':'ZD'}-2026-${200+i}`,date:`${String(11-i%10).padStart(2,'0')}.12.2026`,cats:[dept,type,topic],vendor:['KONTOR','STADTWERK DIGITAL','RAUM & WERK'][i%3],description:`${body}\n\n${label} für ${categories[dept].name}. Zuständigkeit und weitere Bearbeitung bitte anhand der Kategorien prüfen. Vorgangsnummer ${200+i}.\n\nFiktives Beispieldokument der registratur-Demo.`});
+    }
+    return docs;
+  }
+  function cabinets(group){return [
+    {id:'finance',name:'Finanzen & Verträge',subtitle:'21 · Finanzen',icon:'▤',description:'Rechnungen im Blick. Vereinbarungen schnell zur Hand.',views:[{id:'saved',name:'Rechnungen & Verträge',filters:[group('org21'),group('rechnungen','vertraege')]},{id:'invoices',name:'Rechnungen · 21',filters:[group('org21'),group('rechnungen')]},{id:'all21',name:'Alle Dokumente · 21',filters:[group('org21')]}]},
+    {id:'inbox',name:'Zentraler Posteingang',subtitle:'10 · Zentrale Dienste',icon:'↳',description:'Neue Eingänge sichten und dem richtigen Thema zuordnen.',views:[{id:'in10',name:'Noch zuzuordnen',filters:[],inbox:true},{id:'invoices10',name:'Rechnungen · 10',filters:[group('org10'),group('rechnungen')]},{id:'all10',name:'Alle Dokumente · 10',filters:[group('org10')]}]},
+    {id:'digital',name:'IT & Digitalisierung',subtitle:'Projekte & Betrieb',icon:'◇',description:'Von der Softwarelizenz bis zur Netzwerkmodernisierung.',views:[{id:'it21',name:'Digitaler Arbeitsplatz',filters:[group('it')]},{id:'it-invoices',name:'IT-Rechnungen',filters:[group('it'),group('rechnungen')]},{id:'purchasing',name:'Beschaffung · 21',filters:[group('org21'),group('beschaffung')]}]},
+    {id:'rooms',name:'Gebäude & Zusammenarbeit',subtitle:'Räume & Ausstattung',icon:'▦',description:'Raumnutzung, Einrichtung und die kleinen Dinge des Alltags.',views:[{id:'rooms-all',name:'Räume & Ausstattung',filters:[group('gebaeude')]},{id:'rooms-notes',name:'Abstimmungen',filters:[group('gebaeude'),group('mitteilungen')]}]}
+  ];}
+  return {categories,profiles,documents,cabinets};
+})();
