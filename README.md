@@ -16,29 +16,29 @@ Optional über HTTP starten: `python -m http.server 8080`, dann `http://localhos
 - Eine Kategorie daneben, in einen UND-Zwischenraum oder auf „＋ UND-Gruppe“ ziehen: eigene Gruppe, mit den anderen Gruppen durch **UND** verknüpft. Beispiel: `21 · Finanzen UND (Rechnungen ODER Verträge) UND (IT & Digitalisierung ODER Gebäude & Räume)`.
 - Bereits ausgewählte Kriterien lassen sich nachträglich zusammenziehen oder wieder trennen. Leere Gruppen verschwinden; identische Kategorien innerhalb derselben Gruppe werden nicht doppelt angelegt. Alternativ per „＋ ODER“ beziehungsweise „＋ UND-Gruppe“ und Auswahldialog arbeiten.
 - X am Kriterium entfernt nur den Suchfilter. „Ansicht speichern“ erhält die gesamte Gruppenstruktur, Suchtext und Treffergruppierung. Anderer Name oder anderer Schrank legt eine weitere Ansicht an; gleicher Name im bisherigen Schrank aktualisiert die aktuelle Ansicht.
-- Oberste Kategorieebenen sind **Organisation**, **Dokumentart** und **Themen**. Darunter liegen beispielsweise „21 · Finanzen“, „Rechnungen“ und „Beschaffung“. Eine Oberkategorie als Filter umfasst ihre lesbaren Unterkategorien. Die ehemalige Bezeichnung „Amt“ entfällt in der Oberfläche.
+- Es gibt nur **Kategorien**. Hauptkategorien sind frei benennbare Gruppen (im Beispiel „Bereiche“, „Dokumentart“ und „Themen“), darunter liegen die eigentlichen Kategorien. Ein Dokument kann beliebig viele Kategorien tragen. Eine Oberkategorie als Filter umfasst ihre lesbaren Unterkategorien.
 - „Gruppieren“ gliedert die Treffer nach einer Kategorieebene und ändert die Filterlogik nicht. Das X daneben entfernt diese Treffergruppierung.
 - Die kompakte Liste nutzt die gesamte Breite. Titel, Kategorien, Dateityp und Datum stehen in eigenen Spalten. Titel anklicken öffnet die Dokumentansicht als Dialog, ohne seitliche Vorschau. Die drei Punkte öffnen die Zeilenaktionen. PDFs sind aus dem Dialog separat aufrufbar.
 
 ## Rollen, Suche und lokale Dokumente
 
-Anna und Ben teilen denselben Bearbeitungsstand im Browser-Tab. Oben auf den Namen klicken, um die Perspektive zu wechseln. Die Leserechte gelten unabhängig von der Filterlogik: Organisationsrecht und ein passendes Leserecht für die Dokumentart werden gemeinsam geprüft. Bei Dokumenten ohne Dokumentart greifen die vorbereiteten Themenrechte beziehungsweise der Posteingang. Ein ODER-Filter oder das Entfernen der Organisationskategorie erweitert keine Rechte.
+Anna und Ben teilen denselben Bearbeitungsstand im Browser-Tab. Oben auf den Namen klicken, um die Perspektive zu wechseln. Ein Dokument ist lesbar, wenn der Benutzer in jeder Gruppe, in der das Dokument Kategorien trägt, mindestens eine davon lesen darf. Dokumente ohne Kategorie (Posteingang) sehen alle. Filter erweitern keine Rechte.
 
-Entzogene Inhaltskriterien bleiben mit Ausrufezeichen und Tooltip in ihren Gruppen sichtbar und werden bei der Suche übersprungen. Eine dadurch vollständig inaktive Gruppe schränkt die Treffer nicht mehr ein. Bereichsfremde Organisationskriterien bleiben wirksam; sie geben keinen Zugriff auf die Dokumente dieses Bereichs.
+Entzogene Kriterien bleiben mit Ausrufezeichen und Tooltip in ihren Gruppen sichtbar und werden bei der Suche übersprungen. Eine dadurch vollständig inaktive Gruppe schränkt die Treffer nicht mehr ein.
 
 Die Volltextsuche durchsucht hinterlegte Dokumenttexte, Titel, Aktenzeichen, Absender, Dateinamen, Dateityp und lesbare Kategorien. Mehrere Wörter müssen alle vorkommen; Großschreibung und Umlaute werden tolerant behandelt. Startseitensuche gilt für alle lesbaren Dokumente; „Als Ansicht weiterfiltern“ übernimmt sie in den Filtereditor. **PDF-Anhänge werden nicht automatisch ausgelesen**: Bei neu hinzugefügten PDFs ist der separat eingegebene Dokumenttext durchsuchbar. Die Beispieldokumente haben vorbereitete Textinhalte.
 
 „Dokument hinzufügen“ legt ein lokales Dokument mit HTML-Textansicht an. Optional ein PDF bis 20 MB anhängen. Die Liste zeigt bei einem PDF-Anhang PDF, andernfalls HTML als Dateityp. Es gibt keinen Upload und keine dauerhafte Speicherung. Bei einem ungeeigneten oder nicht übernehmbaren Anhang bleibt das Dokument als HTML erhalten. Neuladen und Neustart entfernen lokale Dokumente und Dateiverweise. Eingegebene HTML-Tags werden als Text dargestellt.
 
-Beim Verschieben wechselt die Organisationskategorie. Allgemeine Kategorien bleiben erhalten. Nur im bisherigen Bereich gültige Kategorien wie „Beschaffung“ werden entfernt oder durch eine Zielkategorie ersetzt; die frühere Zuordnung bleibt an der Dokumentzeile sichtbar. Ohne weitere Kategorie erscheint das Dokument in Bens Posteingang. Nach der Kategorisierung bleibt es unter „Alle Dokumente · 10“ auffindbar.
+„Kategorien ändern“ ersetzt Verschieben und Kategorisieren: Beim Dokument werden Kategorien per Checkliste gesetzt oder entfernt. Entfernte Kategorien bleiben an der Dokumentzeile als frühere Zuordnung sichtbar. Ohne Kategorie erscheint das Dokument im Posteingang („Noch zuzuordnen“).
 
 ## Verwaltung: Benutzer, Rechte und Kategorien
 
 Benutzer mit Administrationsrecht (in der Demo Anna) sehen links den Eintrag **Verwaltung** mit drei Reitern:
 
-- **Benutzer:** anlegen, bearbeiten (Name, Funktion, Organisation, Administration) und löschen. Der eigene Benutzer und die letzte Administration lassen sich nicht löschen. Neue Benutzer erscheinen oben in der Rollenauswahl.
-- **Rechte:** Leserechte je Benutzer und Kategorie als Matrix. Das Recht auf die eigene Organisation ist fest. Die Rechte wirken sofort auf Listen, Suche und Filter.
-- **Kategorien:** Haupt- und Unterkategorien anlegen (bei Unterkategorien optional nur für eine Organisation gültig) und umbenennen. Löschen geht nur für Kategorien ohne Unterkategorien, Dokumente, zugeordnete Benutzer oder davon abhängige Kategorien; Leserechte und Filterkriterien dazu entfallen.
+- **Benutzer:** anlegen, bearbeiten (Name, Funktion, Administration) und löschen. Der eigene Benutzer und die letzte Administration lassen sich nicht löschen. Neue Benutzer erscheinen oben in der Rollenauswahl.
+- **Rechte:** Leserechte je Benutzer und Kategorie als Matrix. Die Rechte wirken sofort auf Listen, Suche und Filter.
+- **Kategorien:** Gruppen (Hauptkategorien) und Kategorien frei anlegen und umbenennen. Löschen geht nur für Kategorien ohne Unterkategorien, Dokumente oder davon abhängige Filter; Leserechte dazu entfallen.
 
 Wie alles andere gelten die Änderungen nur im aktuellen Durchlauf; „Demo neu starten“ und Neuladen stellen den Ausgangszustand wieder her.
 
