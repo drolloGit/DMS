@@ -30,7 +30,9 @@ Die Volltextsuche durchsucht hinterlegte Dokumenttexte, Titel, Aktenzeichen, Abs
 
 „Dokument hinzufügen“ legt ein lokales Dokument mit HTML-Textansicht an. Optional ein PDF bis 20 MB anhängen. Die Liste zeigt bei einem PDF-Anhang PDF, andernfalls HTML als Dateityp. Es gibt keinen Upload und keine dauerhafte Speicherung. Bei einem ungeeigneten oder nicht übernehmbaren Anhang bleibt das Dokument als HTML erhalten. Neuladen und Neustart entfernen lokale Dokumente und Dateiverweise. Eingegebene HTML-Tags werden als Text dargestellt.
 
-„Kategorien ändern“ ersetzt Verschieben und Kategorisieren: Beim Dokument werden Kategorien per Checkliste gesetzt oder entfernt. Entfernte Kategorien bleiben an der Dokumentzeile als frühere Zuordnung sichtbar. Ohne Kategorie erscheint das Dokument im Posteingang („Noch zuzuordnen“).
+„Kategorien ändern“ ersetzt Verschieben und Kategorisieren: Per Checkliste lassen sich beliebige Kategorien setzen oder entfernen, auch aus einer anderen Einheit („Weitergabe“). Entfernte Kategorien bleiben an der Dokumentzeile als frühere Zuordnung sichtbar. Wer ein Dokument nicht mehr lesen darf, sieht es danach nicht mehr.
+
+Es gibt keinen Sonderfall „Posteingang“. Ein Posteingang ist eine gespeicherte Ansicht mit der Bedingung „ohne Kategorie aus Gruppe …“, zum Beispiel „10 · Zentrale Dienste“ ohne Dokumentart. Die Bedingung steht unter den Filtern und wird mit der Ansicht gespeichert.
 
 ## Verwaltung: Benutzer, Rechte und Kategorien
 
@@ -38,7 +40,7 @@ Benutzer mit Administrationsrecht (in der Demo Anna) sehen links den Eintrag **V
 
 - **Benutzer:** anlegen, bearbeiten (Name, Funktion, Administration) und löschen. Der eigene Benutzer und die letzte Administration lassen sich nicht löschen. Neue Benutzer erscheinen oben in der Rollenauswahl.
 - **Rechte:** Leserechte je Benutzer und Kategorie als Matrix. Die Rechte wirken sofort auf Listen, Suche und Filter.
-- **Kategorien:** Gruppen (Hauptkategorien) und Kategorien frei anlegen und umbenennen. Löschen geht nur für Kategorien ohne Unterkategorien, Dokumente oder davon abhängige Filter; Leserechte dazu entfallen.
+- **Kategorien:** Gruppen (Hauptkategorien) und Kategorien frei anlegen und umbenennen. Gleichartige Kategorien (etwa zwei „Rechnung“) lassen sich **zusammenführen**: Dokumente, Filter und Leserechte wechseln zur Zielkategorie, die alte entfällt. Löschen geht nur für Kategorien ohne Unterkategorien oder Dokumente.
 
 Wie alles andere gelten die Änderungen nur im aktuellen Durchlauf; „Demo neu starten“ und Neuladen stellen den Ausgangszustand wieder her.
 
