@@ -8,7 +8,7 @@ const groupsOf=d=>[...new Set(d.cats.map(id=>categories[id]?.parent))];
 let groupCounter=0,documentCounter=0,cabinetCounter=0,viewCounter=0,categoryCounter=0,userCounter=0,profilesKey='';
 const group=(...ids)=>({id:`g${++groupCounter}`,categories:ids});
 function initial(){return {role:'anna',adminTab:'users',docs:window.DMS_DATA.documents(),cabinets:window.DMS_DATA.cabinets(group),page:'home',opened:[],viewId:null,filters:[],resultGroup:'',without:[],query:'',globalQuery:'',selected:null,arrival:null};}
-let state=initial(),tour={running:true,step:0,timer:null},dialogAction=null,toastTimer,dragPayload=null;
+const demo=new URLSearchParams(location.search).has('demo');document.body.classList.toggle('demo',demo);let state=initial(),tour={running:demo,step:0,timer:null},dialogAction=null,toastTimer,dragPayload=null;
 const localUrls=new Set();
 function readableCategory(id){return categories[id]?.root?children(id).some(readableCategory):(profiles[state.role]?.rights||[]).includes(id);}
 function canRead(d){return groupsOf(d).every(g=>d.cats.some(id=>categories[id]?.parent===g&&readableCategory(id)));}
@@ -50,7 +50,7 @@ const scenes=[
   {number:'02',title:'Ben · Posteingang',text:'Dasselbe Dokument, eine andere Perspektive: Ben sieht im Posteingang Dokumente seiner Einheit ohne Dokumentart. Der Hinweis auf die frühere Zuordnung Beschaffung bleibt direkt an der Zeile sichtbar.',action:()=>{setCategories('move',['org10']);switchRole('ben');openView('in10');state.selected='move';render();}},
   {number:'02',title:'Gesichtet, zugeordnet, nachvollziehbar.',text:'Ben ordnet das Dokument als Mitteilung der Kategorie Verwaltung zu. Es verlässt den Posteingang und bleibt unter Alle Dokumente · 10 auffindbar. Jetzt kannst du selbst ausprobieren.',action:()=>{categorize('move','mitteilungen');categorize('move','verwaltung');openView('all10');state.selected='move';render();}}
 ];
-function schedule(){clearTimeout(tour.timer);if(!tour.running)return;tour.timer=setTimeout(()=>{if(tour.step<scenes.length-1){tour.step++;scenes[tour.step].action();if(tour.step===scenes.length-1)tour.running=false;render();schedule();}},tour.step===0?6500:7500);}
+function schedule(){clearTimeout(tour.timer);if(!tour.running)return;tour.timer=setTimeout(()=>{if(tour.step<scenes.length-1){tour.step++;scenes[tour.step].action();if(tour.step===scenes.length-1)tour.running=false;render();if(demo)schedule();}},tour.step===0?6500:7500);}
 function renderTour(){const s=scenes[tour.step],finished=tour.step===scenes.length-1;document.body.classList.toggle('tour-running',tour.running);$('.tour').classList.toggle('paused',!tour.running);$('#tour-number').textContent=s.number;$('#tour-title').textContent=s.title;$('#tour-text').textContent=s.text;$('#tour-progress').textContent=tour.running?`${tour.step+1} / ${scenes.length} · Automatische Vorführung`:`${profiles[state.role].name} · ${profiles[state.role].label} · ${finished?'Vorführung abgeschlossen':'Selbst erkunden'}`;$('#tour-toggle').textContent=tour.running?'Ⅱ Anhalten':finished?'↻ Erneut ansehen':'▶ Fortsetzen';$('#progress-fill').style.width=`${(tour.step+1)/scenes.length*100}%`;}
 const warning='Du hast keine Leserechte mehr für diese Kategorie. Die Suche überspringt dieses Kriterium.';
 function criterionWarning(id){return warning;}
@@ -201,5 +201,5 @@ $('#criteria').addEventListener('dragleave',event=>{if(!$('#criteria').contains(
 $('#criteria').addEventListener('drop',event=>{event.preventDefault();clearDrag();let payload;try{payload=JSON.parse(event.dataTransfer.getData('application/x-registratur-category'));}catch{return;}const target=event.target.closest('[data-filter-group], [data-insert-before]');addFilter(payload.category,{sourceGroup:payload.sourceGroup,targetGroup:target?.dataset.filterGroup||null,before:target?.dataset.insertBefore||'end'});dragPayload=null;});
 document.addEventListener('dragend',()=>{dragPayload=null;clearDrag();});
 window.addEventListener('pagehide',event=>{if(!event.persisted)releaseFiles();});
-render();schedule();
+render();if(demo)schedule();
 })();
