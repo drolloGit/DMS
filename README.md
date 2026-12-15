@@ -4,7 +4,17 @@
 
 `index.html` direkt im Browser öffnen. HTML, CSS, JavaScript und Muster-PDFs funktionieren offline, ohne Installation, Build, Anmeldung oder Backend. Den vollständigen Ordner einschließlich `data.js` und `assets/pdfs` weitergeben.
 
-Die Startseite bietet Volltextsuche und vier vorbereitete Aktenschränke mit insgesamt 42 fiktiven Dokumenten. Ein Klick auf einen Schrank oder eine seiner Ansichten öffnet ihn und nimmt ihn ins linke Menü auf. Das X am Schrank entfernt nur den Menüeintrag. Der Schrank bleibt auf der Startseite erhalten.
+Die Startseite bietet Volltextsuche und vier vorbereitete Aktenschränke mit insgesamt 42 fiktiven Dokumenten. Ein Klick auf einen Schrank oder eine seiner Ansichten öffnet ihn und führt ihn im Menü **Aktenschränke** unter „Zuletzt geöffnet“. Das X entfernt nur den Schnellzugriff, der Schrank bleibt auf der Startseite erhalten.
+
+## Kopfzeile und Bedienung
+
+Eine feste Kopfzeile enthält Logo, Start (Haus), Suche (Lupe), **Aktenschränke**, **Kategorien**, für Administratoren das Zahnrad und rechts die Benutzerumschaltung. Escape schließt Menü oder Panel und gibt den Fokus zurück.
+
+- **Lupe:** Auf der Startseite fokussiert sie die große Suche. In einer Dokumentenansicht öffnet sie die Suche innerhalb der aktuellen Kriterien; „Alle Dokumente“ übernimmt den Suchtext in die globale Suche. Aus der Verwaltung führt sie zur globalen Suche.
+- **Kategorien** öffnet rechts ein Panel mit Kategoriesuche und den Reitern „Filtern“ und „Gruppieren“. Auf schmalen Bildschirmen liegt es als Überlagerung über der Seite.
+- **Filtern:** Ein Klick wählt eine Kategorie aus, ein weiterer Klick hebt sie auf. Kategorien derselben Obergruppe werden mit ODER, verschiedene Obergruppen mit UND verbunden (Finanzen, Rechnungen, Verträge ergeben `21 · Finanzen UND (Rechnungen ODER Verträge)`). Die Kriterien erscheinen auch bei geschlossenem Panel als entfernbare Chips; „Filter zurücksetzen“ löscht alle. Die erste Auswahl auf Start oder in der Verwaltung öffnet die freie Suche und übernimmt den Suchtext. In gespeicherten Ansichten gilt eine Änderung erst nach „Ansicht speichern“.
+- **Gruppieren:** Kategorien oder Datum (Jahr, Monat, Tag), unabhängig von den Filtern, als Chip über der Liste.
+- **Demo:** Vorführung, Demo-Steuerung und Rechte-Schalter erscheinen nur mit `index.html?demo`.
 
 Die Vorführung startet automatisch: Startseite, gespeicherte Suche mit Rechteentzug, danach Weitergabe von Anna an Ben und Kategorisierung. „Anhalten“ oder eine manuelle Aktion pausiert die Vorführung. Beim eigenen Erkunden wird der Vorführbereich kompakt. „Demo neu starten“, Neuladen und Neustart der Vorführung stellen sämtliche Ausgangsdaten, Ansichten und Rechte wieder her.
 
@@ -36,7 +46,7 @@ Es gibt keinen Sonderfall „Posteingang“. Ein Posteingang ist eine gespeicher
 
 ## Verwaltung: Benutzer, Rechte und Kategorien
 
-Benutzer mit Administrationsrecht (in der Demo Anna) sehen links den Eintrag **Verwaltung** mit drei Reitern:
+Benutzer mit Administrationsrecht (in der Demo Anna) sehen in der Kopfzeile das Zahnrad **Verwaltung** mit drei Reitern:
 
 - **Benutzer:** anlegen, bearbeiten (Name, Funktion, Administration) und löschen. Der eigene Benutzer und die letzte Administration lassen sich nicht löschen. Neue Benutzer erscheinen oben in der Rollenauswahl.
 - **Rechte:** Leserechte je Benutzer und Kategorie als Matrix. Die Rechte wirken sofort auf Listen, Suche und Filter.
@@ -46,7 +56,7 @@ Wie alles andere gelten die Änderungen nur im aktuellen Durchlauf; „Demo neu 
 
 ## Prüfungen und Veröffentlichung
 
-Automatisierte Edge-Prüfungen bei **1920 × 1080** und **1366 × 768**: beide Vorführszenen, Rechteentzug, manuelle Rollenwechsel, zwei unabhängige ODER-Gruppen mit UND-Verknüpfung, nachträgliches Zusammenziehen und Trennen, Bedienung über Schaltflächen, gespeicherte Ansichten, Volltextsuche im Inhalt, Schrank-Menü, kompakte Zeilen, Hinzufügen, Weitergabe und Kategorisierung lokaler Dokumente sowie Zurücksetzen. Screenshots von Startseite, Filtereditor und beiden Szenen visuell geprüft. Reduzierte Bewegung, PDF-Dateiverweise, HTML-Ersatz, eigene Schränke und statisches Hosting unter `/dms/` ebenfalls geprüft. Keine externen Laufzeitrequests und keine JavaScript-Laufzeitfehler in diesen Prüfungen.
+Automatisierte Edge-Prüfungen bei **1920 × 1080**, **1366 × 768** und mobiler Breite (390 px) mit offenem und geschlossenem Panel (Kopfzeile, Menü, Tastatur, automatische ODER/UND-Kombination, Kontextsuche, Gruppieren, Speichern und Wiederöffnen, Verwaltung) sowie: beide Vorführszenen, Rechteentzug, manuelle Rollenwechsel, zwei unabhängige ODER-Gruppen mit UND-Verknüpfung, nachträgliches Zusammenziehen und Trennen, Bedienung über Schaltflächen, gespeicherte Ansichten, Volltextsuche im Inhalt, Schrank-Menü, kompakte Zeilen, Hinzufügen, Weitergabe und Kategorisierung lokaler Dokumente sowie Zurücksetzen. Screenshots von Startseite, Filtereditor und beiden Szenen visuell geprüft. Reduzierte Bewegung, PDF-Dateiverweise, HTML-Ersatz, eigene Schränke und statisches Hosting unter `/dms/` ebenfalls geprüft. Keine externen Laufzeitrequests und keine JavaScript-Laufzeitfehler in diesen Prüfungen.
 
 Die Bildschirmprüfungen verwenden emulierte Browsergrößen, keine zwei physischen Geräte. Der optionale Regressionstest liegt unter `tests/browser.cjs` und benötigt Playwright sowie Edge; diese werden für die Demo selbst nicht benötigt. Optional kann `PLAYWRIGHT_MODULE` auf die vorhandene Playwright-Installation zeigen.
 
