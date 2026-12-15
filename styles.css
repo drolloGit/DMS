@@ -60,3 +60,15 @@ body{background:#f4f6f8;color:var(--ink);font-size:13.5px}
 .workspace-footer{padding:4px 0;flex:none}
 @media(max-width:950px){.app{height:auto;min-height:100vh}.app .workspace{overflow:visible;padding:14px 14px 8px}.workspace-body{flex-direction:row}.panel{position:fixed;top:64px;right:0;bottom:0;width:min(320px,100vw);border-radius:0;z-index:40;box-shadow:-8px 0 24px #1f335030}.backdrop{background:#1f335040}.menu{left:8px}.appbar{position:sticky;top:0;gap:8px;padding:0 10px}.appbar .profiles button:not(.active)>span:nth-child(2){display:none}.appbar .brand small{display:none}.archive-screen{min-height:560px}.profiles small{display:none}}
 @media(max-width:650px){.nav-btn.labeled span{display:none}.appbar .brand span{display:none}.appnav{gap:0}.nav-btn{padding:8px}.appbar .profiles .active-mark{display:none}.cabinet-cards{grid-template-columns:1fr}.menu{top:64px}}
+
+/* Schrankkarten */
+#cabinet-cards .cabinet-card{display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(20,45,65,.04)}
+#cabinet-cards .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:14px 16px 10px;border:0}
+#cabinet-cards .card-title{border:0;background:none;padding:0;font-size:15px;font-weight:600;color:#142d41;text-align:left}
+#cabinet-cards .card-title:hover{color:var(--accent);background:none}
+#cabinet-cards .card-count{font-size:12px;color:#5b7a70;background:#e8f1ed;border-radius:10px;padding:2px 9px}
+#cabinet-cards .card-views{display:flex;flex-direction:column;border:0;padding:0 0 6px}
+#cabinet-cards .card-views button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0;border:0;border-top:1px solid #edf1f3;border-radius:0;background:none;padding:9px 16px;font-size:13px;color:#415a70;text-align:left}
+#cabinet-cards .card-views button:first-child{border-top:1px solid #e6ecef}
+#cabinet-cards .card-views button:hover{background:#f3f7f5;color:#1f5a4b}
+#cabinet-cards .card-views button span{font-size:12px;color:#8a9ba6}
