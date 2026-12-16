@@ -54,8 +54,8 @@ fs.mkdirSync(path.join(root,'tmp'),{recursive:true});
       await menuView(page,'[data-view=all21]');await menuView(page,'[data-view]:has-text("Meine zwei ODER-Gruppen")');await count(page,13);assert.equal(await page.locator('#criteria .connected').count(),2);assert.match(await page.locator('#group-chip').innerText(),/Dokumentart/);
       // Keyboard/button alternative to dragging. Empty groups disappear without changing document tags.
       await clearFilters(page);await count(page,23);await page.locator('#clear-grouping').click();assert.equal(await page.locator('#group-chip').innerText(),'');assert.equal(await page.locator('#document-list .result-group-heading').count(),0);
-      await page.locator('.and-drop').click();await page.locator('[name=category]').selectOption('rechnungen');await page.locator('#modal-submit').click();await count(page,8);
-      await page.locator('.group-add').click();await page.locator('[name=category]').selectOption('vertraege');await page.locator('#modal-submit').click();await count(page,16);
+      await page.locator('.and-drop').click();await page.locator('[name=category][value=rechnungen]').check();await page.locator('#modal-submit').click();await count(page,8);
+      await page.locator('.group-add').click();await page.locator('[name=category][value=vertraege]').check();await page.locator('#modal-submit').click();await count(page,16);
       await clearFilters(page);await count(page,23);await page.locator('#nav-search').click();await page.locator('#search').fill('höhenverstellbare');await count(page,1);await page.locator('#document-list [data-action=details][data-id=r1]').click();assert.match(await page.locator('.detail-categories').innerText(),/Rechnungen.*Verträge/s);await page.locator('#modal-cancel').click();
       // Homepage body search, cabinet pin/unpin and permissions in global search.
       await page.locator('[data-action=home]').click();await page.locator('#global-search').fill('sicheren Gastzugangs');assert.equal(await page.locator('#home-document-list .doc-row').count(),2);
