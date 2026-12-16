@@ -84,6 +84,9 @@ body{background:#f4f6f8;color:var(--ink);font-size:13.5px}
 .app>.panel{width:auto;flex:none;max-height:44vh;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 24px 14px;position:relative;z-index:20;box-shadow:0 4px 12px #1f33500d}
 .app>.panel .panel-head{position:absolute;top:10px;right:20px}
 .app>.panel .panel-head strong{display:none}
+.panel-expand{display:inline-flex;gap:4px;margin-right:6px}.panel-expand button{font-size:13px!important;border:1px solid var(--line)!important;border-radius:6px;padding:3px 8px!important;background:#fff!important}.panel-expand button[aria-pressed="true"]{background:#e3efe9!important;color:#1f5a4b}
+.app>.panel.expand-down{max-height:80vh;min-height:44vh}
+.app>.panel.expand-up{order:99;max-height:80vh;min-height:44vh;margin-top:auto;border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -4px 12px #1f33500d}
 .app>.panel .panel-controls{display:contents}
 .app>.panel #cat-search{max-width:360px;margin-right:60px}
 .app>.panel .tabs{max-width:260px}
