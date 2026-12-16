@@ -1,14 +1,14 @@
-# registratur · DMS-Demo
+# DMS-Demo
 
 ## Start
 
 `index.html` direkt im Browser öffnen. HTML, CSS, JavaScript und Muster-PDFs funktionieren offline, ohne Installation, Build, Anmeldung oder Backend. Den vollständigen Ordner einschließlich `data.js` und `assets/pdfs` weitergeben.
 
-Die Startseite bietet Volltextsuche und vier vorbereitete Aktenschränke mit insgesamt 42 fiktiven Dokumenten. Ein Klick auf einen Schrank oder eine seiner Ansichten öffnet ihn und führt ihn im Menü **Aktenschränke** unter „Zuletzt geöffnet“. Das X entfernt nur den Schnellzugriff, der Schrank bleibt auf der Startseite erhalten.
+Die Startseite bietet Volltextsuche und vier vorbereitete Aktenschränke mit insgesamt 42 fiktiven Dokumenten. Ein Klick auf einen Schrank oder eine seiner Ansichten öffnet ihn. Neue Aktenschränke legst du unten auf der Startseite an.
 
 ## Kopfzeile und Bedienung
 
-Eine feste Kopfzeile enthält Logo, Start (Haus), **Aktenschränke**, **Kategorien**, für Administratoren das Zahnrad, das Suchfeld (mit Lupe) und rechts die Benutzerumschaltung. Escape schließt Menü oder Panel und gibt den Fokus zurück.
+Eine feste Kopfzeile enthält Logo „DMS“, Start (Haus), **Kategorien**, für Administratoren das Zahnrad, das Suchfeld (mit Lupe), **Dokument hinzufügen** und rechts die Benutzerumschaltung. Escape schließt das Panel und gibt den Fokus zurück.
 
 - **Lupe:** Sie fokussiert das Suchfeld in der Kopfzeile; Eingaben dort suchen auf jeder Seite global. In einer Dokumentenansicht öffnet sie die Suche innerhalb der aktuellen Kriterien; „Alle Dokumente“ übernimmt den Suchtext in die globale Suche. Aus der Verwaltung führt sie zur globalen Suche.
 - **Kategorien** öffnet unter der Kopfzeile ein Panel über die volle Breite mit Kategoriesuche und den Reitern „Filtern“ und „Gruppieren“; Schränke oder Trefferliste rücken nach unten.
