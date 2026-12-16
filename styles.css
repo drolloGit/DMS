@@ -93,3 +93,4 @@ body{background:#f4f6f8;color:var(--ink);font-size:13.5px}
 @media(max-width:950px){.header-search{margin-left:0}.app>.panel{padding:10px 14px 12px;max-height:50vh}.app>.panel #cat-search{max-width:none}.app>.panel .category-branch{flex-basis:100%}}
 @media(max-width:650px){.header-search input::placeholder{color:transparent}.header-search{padding-right:4px}}
 @media(max-width:650px){.appbar{height:auto;flex-wrap:wrap;gap:6px;padding:8px 12px}.header-search{order:5;flex:1 1 100%;max-width:none;margin:0}.header-search input::placeholder{color:#8a9aa6}.menu{top:112px}}
+.criteria-bar{padding:12px 32px 0;background:#f5f7f8;flex:none}.criteria-bar .criteria-panel{max-width:1800px;margin:0 auto}@media(max-width:950px){.criteria-bar{padding:10px 14px 0}}
