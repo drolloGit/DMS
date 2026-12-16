@@ -60,12 +60,55 @@ function criterionWarning(id){return warning;}
 function filterChip(id,gid){const readable=readableCategory(id);return `<span class="filter-chip ${readable?'':'unreadable'}" draggable="${readable}" data-filter-category="${id}" data-source-group="${gid}"><span>${esc(categories[id].name)}</span>${readable?'':`<span class="warn-icon" tabindex="0" title="${criterionWarning(id)}" aria-label="${criterionWarning(id)}">!</span>`}<button type="button" data-action="remove-filter" data-category-id="${id}" data-group-id="${gid}" aria-label="Filter ${esc(categories[id].name)} entfernen">×</button></span>`;}
 function expression(filters){return filters.map(g=>{const names=g.categories.map(id=>`${categories[id].name}${!readableCategory(id)?' (!)':''}`);return names.length>1?`(${names.join(' ODER ')})`:names[0];}).join(' UND ');}
 const groupLabel=g=>g==='date:year'?'Datum · Jahr':g==='date:month'?'Datum · Monat':g==='date:day'?'Datum · Tag':categories[g]?.name||'';
+const sentenceChoiceList = new Intl.ListFormat('de', {type:'disjunction'});
+const sentenceOrder = ['dokumentart','organisation','themen'];
+
+function renderFilterSentence(filters, without, exact){
+  const active = filters.map(filter => {
+    const ids = filter.categories.filter(readableCategory);
+    const root = categories[ids[0]]?.parent;
+    return {id:filter.id, ids, root:ids.every(id=>categories[id].parent===root) ? root : null};
+  }).filter(filter=>filter.ids.length);
+  const activeRoots = active.map(filter=>filter.root);
+  const useSentence = activeRoots.every(root=>sentenceOrder.includes(root))
+    && new Set(activeRoots).size===activeRoots.length;
+  const button = ({id, ids, root}) => {
+    const names = ids.map(id=>categories[id].root ? categories[id].name+' (Unterkategorien)' : categories[id].name);
+    const label = sentenceChoiceList.format(names);
+    return `<button type="button" id="sentence-choice-${id}" class="sentence-choice" data-action="sentence-edit" data-group-id="${id}" data-filter-group="${id}" aria-haspopup="dialog" aria-label="${esc((categories[root]?.name||'Bedingung')+' bearbeiten: '+label)}">${esc(label)} <span aria-hidden="true">▾</span></button>`;
+  };
+  const phrase = (prefix, content) => `<span class="sentence-phrase">${prefix} ${content}</span>`;
+  const wording = ['','aus','zum Thema'];
+  let summary;
+  if(useSentence){
+    const parts = sentenceOrder.map((root, index)=>{
+      const filter = active.find(filter=>filter.root===root);
+      if(index===0) return phrase('<strong>Zeige</strong>',filter ? button(filter) : '<span>alle lesbaren Dokumente</span>');
+      return filter ? phrase(wording[index],button(filter)) : '';
+    });
+    summary = parts.join('');
+  }else{
+    summary = '<strong>Jede Bedingung muss passen</strong>'
+      + active.map(filter=>`<span class="sentence-rule">${button(filter)}</span>`).join('');
+  }
+  if(without.length){
+    const names = sentenceChoiceList.format(without.map(root=>categories[root].name));
+    summary += `<span class="sentence-note">Ohne Kategorie aus ${esc(names)}</span>`;
+  }
+  if(exact && active.length) summary += '<span class="sentence-note">Keine weiteren Kategorien</span>';
+  $('#filter-sentence').innerHTML = summary;
+}
+
 function renderFilters(){
-  const inArchive=state.page==='archive',selected=new Set(inArchive?state.filters.flatMap(g=>g.categories):[]),group=inArchive?state.resultGroup:'';
+  const inArchive=state.page==='archive',group=inArchive?state.resultGroup:'';
+  const filters=inArchive?state.filters:[], without=inArchive?state.without:[], exact=inArchive&&state.exact;
+  const selected=new Set(filters.flatMap(g=>g.categories));
   $('#group-chip').innerHTML=group?`<span class="filter-chip group-chip"><span>Gruppiert nach ${esc(groupLabel(group))}</span><button type="button" id="clear-grouping" data-action="clear-grouping" aria-label="Gruppierung entfernen">×</button></span>`:'';
-  $('#criteria').innerHTML=state.filters.map(g=>`<div class="and-slot" data-insert-before="${g.id}" aria-label="Neue UND-Gruppe hier ablegen"><span>UND</span></div><div class="or-group ${g.categories.length>1?'connected':''}" data-filter-group="${g.id}" aria-label="${esc(g.categories.map(id=>categories[id].name).join(' ODER '))}">${g.categories.map((id,i)=>`${i?'<span class="or-word">ODER</span>':''}${filterChip(id,g.id)}`).join('')}<button class="group-add" type="button" data-action="choose-category" data-group-id="${g.id}" aria-label="ODER-Kategorie zu dieser Gruppe hinzufügen">＋<span> ODER</span></button></div>`).join('')+`<button type="button" class="and-drop" data-action="choose-category" data-insert-before="end">＋ ${state.filters.length?'UND-Gruppe':'Erste Kategorie'}</button>`;
-  $('#filter-expression').textContent=(state.filters.length?expression(state.filters):'')+(state.without.length?`${state.filters.length?' · ':''}ohne Kategorie aus „${state.without.map(r=>categories[r]?.name).join(', ')}“`:'');$('#filter-expression').hidden=!$('#filter-expression').textContent;$('#exact').checked=state.exact;
-  const unreadable=state.filters.flatMap(g=>g.categories).filter(id=>!readableCategory(id));$('#rights-warning').hidden=!unreadable.length;$('#rights-warning').textContent=unreadable.length?`! ${warning}`:'';
+  $('#criteria').innerHTML=filters.map(g=>`<div class="and-slot" data-insert-before="${g.id}" aria-label="Neue UND-Gruppe hier ablegen"><span>UND</span></div><div class="or-group ${g.categories.length>1?'connected':''}" data-filter-group="${g.id}" aria-label="${esc(g.categories.map(id=>categories[id].name).join(' ODER '))}">${g.categories.map((id,i)=>`${i?'<span class="or-word">ODER</span>':''}${filterChip(id,g.id)}`).join('')}<button class="group-add" type="button" data-action="choose-category" data-group-id="${g.id}" aria-label="ODER-Kategorie zu dieser Gruppe hinzufügen">＋<span> ODER</span></button></div>`).join('')+`<button type="button" class="and-drop" data-action="choose-category" data-insert-before="end">＋ ${filters.length?'UND-Gruppe':'Erste Kategorie'}</button>`;
+  $('#filter-expression').textContent=(filters.length?expression(filters):'')+(without.length?`${filters.length?' · ':''}ohne Kategorie aus „${without.map(r=>categories[r]?.name).join(', ')}“`:'');$('#filter-expression').hidden=!$('#filter-expression').textContent;$('#exact').checked=exact;
+  const unreadable=[...selected].filter(id=>!readableCategory(id));$('#rights-warning').hidden=!unreadable.length;$('#rights-warning').textContent=unreadable.length?`! ${warning}`:'';
+  $('#filter-sentence-bar').hidden = state.page==='admin';
+  renderFilterSentence(filters, without, exact);
   keepFocus($('#available'),()=>{$('#available').innerHTML=roots().map(root=>{const closed=state.collapsed.includes(root);return `<section class="category-branch"><button type="button" class="root-category" data-action="toggle-root" data-root="${root}" aria-expanded="${!closed}"><span>${esc(categories[root].name)}</span><span aria-hidden="true">${closed?'▸':'▾'}</span></button><div class="category-leaves" ${closed?'hidden':''}>${children(root).map(id=>{const ok=readableCategory(id),on=selected.has(id);return `<button type="button" class="leaf ${on?'selected':''}" draggable="${ok}" data-category="${id}" aria-pressed="${on}" ${ok?'':`disabled title="Keine Leserechte für ${esc(categories[id].name)}"`}><span class="mark" aria-hidden="true">${ok?(on?'✓':''):'⊘'}</span>${esc(categories[id].name)}</button>`;}).join('')}</div></section>`;}).join('');});
   keepFocus($('#group-options'),()=>{const opt=(v,label)=>`<button type="button" class="leaf ${group===v?'selected':''}" data-action="set-group" data-group="${v}" aria-pressed="${group===v}"><span class="mark" aria-hidden="true">${group===v?'✓':''}</span>${esc(label)}</button>`;$('#group-options').innerHTML=`<section class="category-branch"><p class="root-category static">Kategorien</p><div class="category-leaves">${opt('','Keine Gruppierung')}${roots().map(r=>opt(r,categories[r].name)).join('')}</div></section><section class="category-branch"><p class="root-category static">Datum</p><div class="category-leaves">${opt('date:year','Jahr')}${opt('date:month','Monat')}${opt('date:day','Tag')}</div></section>`;});
   applyCatSearch();
@@ -74,10 +117,26 @@ function addFilter(id,{targetGroup=null,before='end',sourceGroup=null,auto=false
   if(!categories[id]||!readableCategory(id)||sourceGroup&&sourceGroup===targetGroup)return;
   if(auto&&state.page==='archive'){const hit=state.filters.find(g=>g.categories.includes(id));if(hit){removeFilter(hit.id,id);return;}}
   ensureArchive();
-  if(sourceGroup){const source=state.filters.find(g=>g.id===sourceGroup);if(!source?.categories.includes(id))return;source.categories=source.categories.filter(c=>c!==id);state.filters=state.filters.filter(g=>g.categories.length);}
   if(auto&&!targetGroup){const root=categories[id].parent,same=state.filters.filter(g=>g.categories.every(c=>categories[c]?.parent===root));if(same.length===1)targetGroup=same[0].id;}
-  const target=state.filters.find(g=>g.id===targetGroup);
-  if(target){if(!target.categories.includes(id))target.categories.push(id);}else{const index=state.filters.findIndex(g=>g.id===before);state.filters.splice(index<0?state.filters.length:index,0,group(id));}render();
+  state.filters = insertFilter(state.filters,id,{sourceGroup,targetGroup,before},()=>group(id));
+  render();
+}
+function insertFilter(filters,id,{sourceGroup,targetGroup,before},newGroup){
+  if(sourceGroup){
+    const source = filters.find(entry=>entry.id===sourceGroup);
+    if(sourceGroup===targetGroup || !source?.categories.includes(id))return filters;
+    filters = filters.map(entry=>entry===source ? {...entry,categories:entry.categories.filter(category=>category!==id)} : entry)
+      .filter(entry=>entry.categories.length);
+  }
+  const target = filters.find(entry=>entry.id===targetGroup);
+  if(target){
+    if(target.categories.includes(id))return filters;
+    return filters.map(entry=>entry===target ? {...entry,categories:[...entry.categories,id]} : entry);
+  }
+  const index = filters.findIndex(entry=>entry.id===before);
+  const next = [...filters];
+  next.splice(index<0?next.length:index,0,newGroup());
+  return next;
 }
 function setGrouping(value){ensureArchive();state.resultGroup=value;render();}
 function removeFilter(gid,id){const g=state.filters.find(g=>g.id===gid);if(!g)return;g.categories=g.categories.filter(c=>c!==id);state.filters=state.filters.filter(g=>g.categories.length);render();}
@@ -172,7 +231,48 @@ function documentDetails(id){
   showModal(`<p class="eyebrow">${fileType(d)} · ${esc(d.ref)}</p><h2>${esc(d.title)}</h2><div class="detail-categories">${d.cats.filter(readableCategory).map(id=>`<span class="doc-category">${esc(categories[id].name)}</span>`).join('')}</div>${d.previous?.length?`<p class="history">↳ ${esc(historyText(d))}</p>`:''}<div class="document-content">${esc(d.description||'Für dieses Dokument wurde noch kein Inhalt hinterlegt.')}</div>${href?`<a class="pdf-link" href="${esc(href)}" target="_blank" rel="noopener">${d.local?'Lokales PDF':'Muster-PDF'} öffnen ↗</a>`:'<p class="muted">Virtuelles Dokument · Als HTML dargestellt.</p>'}<div class="detail-actions"><button type="button" data-action="categorize" data-id="${d.id}">Kategorien ändern</button></div><p class="detail-note">${d.local?'Nur in diesem Durchlauf vorhanden. Ein PDF-Anhang bleibt lokal; dieser Text ist die separat eingegebene Beschreibung.':'Fiktives Beispieldokument. Die Textansicht enthält den hinterlegten Dokumentinhalt.'}</p>`);
 }
 
-function chooseCategory(gid){const first=roots().flatMap(r=>[r,...children(r)]).find(readableCategory);showModal(`<h2>${gid?'ODER-Kategorie hinzufügen':'Neue UND-Gruppe'}</h2><p>${gid?'Mindestens eine Kategorie dieser Gruppe muss zutreffen.':'Diese Kategorie muss zusätzlich zu allen anderen Gruppen zutreffen.'}</p><fieldset class="category-checklist pick-categories"><legend>Kategorie</legend>${roots().map(root=>{const items=[root,...children(root)].filter(readableCategory);return items.length?`<div class="checklist-group"><strong>${esc(categories[root].name)}</strong>${items.map(id=>`<label class="check-row"><input type="radio" name="category" value="${id}" ${id===first?'checked':''}> ${esc(categories[id].name)}${categories[id].root?' · Alle Unterkategorien':''}</label>`).join('')}</div>`:'';}).join('')}</fieldset>`,f=>addFilter(f.get('category'),{targetGroup:gid}),'Hinzufügen');}
+function filterCategoryPicker(groups, type, selected){
+  if(!groups.length) return '<p>Für dieses Profil sind keine Kategorien auswählbar.</p>';
+  const options = groups.map(({root, ids})=>`
+    <div class="checklist-group">
+      <strong>${esc(categories[root].name)}</strong>
+      ${ids.map(id=>`<label class="check-row"><input type="${type}" name="category" value="${id}" ${selected.includes(id)?'checked':''}> ${esc(categories[id].name)}${categories[id].root?' · Alle Unterkategorien':''}</label>`).join('')}
+    </div>`).join('');
+  return `<fieldset class="category-checklist pick-categories"><legend>Kategorien</legend>${options}</fieldset>`;
+}
+
+function chooseCategory(gid, inSentence=false){
+  const filter = inSentence && state.filters.find(entry=>entry.id===gid);
+  const options = roots().map(root=>({root, ids:[root,...children(root)].filter(readableCategory)}))
+    .filter(option=>option.ids.length);
+  const first = options[0]?.ids[0];
+  const selected = filter ? filter.categories : first ? [first] : [];
+  const title = inSentence ? (filter?'Bedingung bearbeiten':'Kategorie hinzufügen')
+    : gid ? 'ODER-Kategorie hinzufügen' : 'Neue UND-Gruppe';
+  const help = filter ? 'Eine der ausgewählten Kategorien genügt. Entferne Häkchen, um die Bedingung anzupassen.'
+    : gid ? 'Mindestens eine Kategorie dieser Gruppe muss zutreffen.'
+    : inSentence ? (state.filters.length&&state.page==='archive'?'Diese Kategorie muss zusätzlich passen.':'Wähle die erste Kategorie für deine Suche.')
+    : 'Diese Kategorie muss zusätzlich zu allen anderen Gruppen zutreffen.';
+  showModal(`<h2>${title}</h2><p>${help}</p>${filterCategoryPicker(options,filter?'checkbox':'radio',selected)}`,
+    first ? form=>{
+      if(!filter){
+        addFilter(form.get('category'),{targetGroup:gid});
+        return;
+      }
+      const checked = form.getAll('category').filter(readableCategory);
+      const retained = filter.categories.filter(id=>!readableCategory(id)||checked.includes(id));
+      filter.categories = [...new Set([...retained,...checked])];
+      state.filters = state.filters.filter(entry=>entry.categories.length);
+      render();
+    } : null,
+    filter?'Übernehmen':'Hinzufügen');
+  if(inSentence){
+    $('#modal').addEventListener('close',()=>{
+      const edited = gid ? document.getElementById('sentence-choice-'+gid) : null;
+      (edited || $('.sentence-add')).focus();
+    },{once:true});
+  }
+}
 function action(name,data){const d=state.docs.find(d=>d.id===data.id);switch(name){
   case 'home':goHome();break;
   case 'toggle-menu':state.menu=!state.menu;if(state.menu&&narrow())state.panel=false;render();break;
@@ -201,6 +301,8 @@ function action(name,data){const d=state.docs.find(d=>d.id===data.id);switch(nam
   case 'unpin':state.opened=state.opened.filter(id=>id!==data.cabinetId);if(state.cabinets.find(c=>c.id===data.cabinetId)?.views.some(v=>v.id===state.viewId))goHome();else render();break;
   case 'remove-filter':removeFilter(data.groupId,data.categoryId);break;
   case 'choose-category':chooseCategory(data.groupId);break;
+  case 'sentence-edit':chooseCategory(data.groupId,true);break;
+  case 'sentence-add':chooseCategory(null,true);break;
   case 'select-document':if(d&&canRead(d)){state.selected=d.id;if(state.page==='home')documentDetails(d.id);else render();}break;
   case 'close-modal':$('#modal').close();break;
   case 'clear-grouping':state.resultGroup='';render();break;
@@ -225,10 +327,48 @@ document.addEventListener('keydown',event=>{if(event.key!=='Escape'||$('#modal')
 $('#backdrop').addEventListener('click',()=>{state.menu=false;state.panel=false;render();});
 addEventListener('resize',()=>renderChrome());
 document.addEventListener('dragstart',event=>{const chip=event.target.closest('[data-filter-category], [data-category]');if(!chip)return;const id=chip.dataset.filterCategory||chip.dataset.category;if(!readableCategory(id)){event.preventDefault();return;}pause();dragPayload={category:id,sourceGroup:chip.dataset.sourceGroup||null};event.dataTransfer.setData('application/x-registratur-category',JSON.stringify(dragPayload));event.dataTransfer.setData('text/plain',id);event.dataTransfer.effectAllowed=dragPayload.sourceGroup?'move':'copy';});
-function clearDrag(){document.querySelectorAll('.drop-hover').forEach(el=>el.classList.remove('drop-hover'));}
-$('#criteria').addEventListener('dragover',event=>{if(!dragPayload)return;event.preventDefault();clearDrag();(event.target.closest('[data-filter-group], [data-insert-before]')||$('#criteria')).classList.add('drop-hover');event.dataTransfer.dropEffect=dragPayload.sourceGroup?'move':'copy';});
-$('#criteria').addEventListener('dragleave',event=>{if(!$('#criteria').contains(event.relatedTarget))clearDrag();});
-$('#criteria').addEventListener('drop',event=>{event.preventDefault();clearDrag();let payload;try{payload=JSON.parse(event.dataTransfer.getData('application/x-registratur-category'));}catch{return;}const target=event.target.closest('[data-filter-group], [data-insert-before]');addFilter(payload.category,{sourceGroup:payload.sourceGroup,targetGroup:target?.dataset.filterGroup||null,before:target?.dataset.insertBefore||'end'});dragPayload=null;});
+function clearDrag(){
+  document.querySelectorAll('.drop-hover').forEach(el=>el.classList.remove('drop-hover'));
+  $('#sentence-drop-note').hidden=true;
+}
+const dropTarget = event=>event.target.closest('[data-filter-group], [data-insert-before]');
+function dropPlacement(target,sourceGroup){
+  return {sourceGroup,targetGroup:target?.dataset.filterGroup,before:target?.dataset.insertBefore};
+}
+function showDropPreview(target){
+  const {category,sourceGroup} = dragPayload;
+  const inArchive = state.page==='archive', current = inArchive ? state.filters : [];
+  const placement = dropPlacement(target,sourceGroup);
+  const filters = insertFilter(current,category,placement,()=>({categories:[category]}));
+  const query = inArchive ? state.query : state.globalQuery;
+  const count = results({filters, query, without:inArchive?state.without:[], exact:inArchive&&state.exact}).length;
+  const note = $('#sentence-drop-note');
+  const label = filters===current ? 'Bereits ausgewählt' : placement.targetGroup ? 'Alternative hinzufügen' : 'Zusätzliche Bedingung';
+  note.textContent = `${label} · ${count} Treffer nach dem Ablegen`;
+  note.hidden=false;
+}
+for(const bar of [$('#criteria'), $('.filter-sentence')]){
+  bar.addEventListener('dragover',event=>{
+    if(!dragPayload)return;
+    event.preventDefault();
+    const target = dropTarget(event), highlighted = target || bar;
+    if(!highlighted.classList.contains('drop-hover')){
+      clearDrag();
+      highlighted.classList.add('drop-hover');
+      if(bar.classList.contains('filter-sentence'))showDropPreview(target);
+    }
+    event.dataTransfer.dropEffect=dragPayload.sourceGroup?'move':'copy';
+  });
+  bar.addEventListener('dragleave',event=>{if(!bar.contains(event.relatedTarget))clearDrag();});
+  bar.addEventListener('drop',event=>{
+    if(!dragPayload)return;
+    event.preventDefault();
+    clearDrag();
+    const {category,sourceGroup} = dragPayload;
+    dragPayload=null;
+    addFilter(category,dropPlacement(dropTarget(event),sourceGroup));
+  });
+}
 document.addEventListener('dragend',()=>{dragPayload=null;clearDrag();});
 window.addEventListener('pagehide',event=>{if(!event.persisted)releaseFiles();});
 render();if(demo)schedule();
