@@ -46,7 +46,7 @@ function reset(run=false){clearTimeout(tour.timer);releaseFiles();groupCounter=0
 function notify(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
 function pause(){tour.running=false;clearTimeout(tour.timer);renderTour();}
 const scenes=[
-  {number:'01',title:'Anna · 21 · Finanzen',text:'Willkommen im Archiv. Die Volltextsuche findet lesbare Dokumente. Geöffnete Aktenschränke erreichst du jederzeit über das Menü oben. Anna und Ben arbeiten mit demselben Datenstand.',action:()=>{}},
+  {number:'01',title:'Anna · 21 · Finanzen',text:'Willkommen im Archiv. Die Volltextsuche findet lesbare Dokumente. Anna und Ben arbeiten mit demselben Datenstand.',action:()=>{}},
   {number:'01',title:'Eine Kategorie UND eine ODER-Gruppe',text:'Anna sieht 21 · Finanzen UND (Rechnungen ODER Verträge). Die verbundenen Kategorien bilden eine ODER-Gruppe. Die Kategorie davor ist mit UND verknüpft.',action:()=>openView('saved')},
   {number:'01',title:'Ein Recht entfällt. Die Ansicht bleibt verständlich.',text:'Annas Leserecht für Verträge wird entzogen. Der gespeicherte Filter bleibt mit Ausrufezeichen sichtbar und wird übersprungen. Lesbare Rechnungen bleiben in der Liste.',action:()=>setRight(false)},
   {number:'02',title:'Anna gibt ein Dokument weiter.',text:'Beschaffung · Neue Arbeitsplätze trägt die Kategorien 21 · Finanzen und Beschaffung. Anna ersetzt sie durch 10 · Zentrale Dienste. Dort fehlt noch eine Dokumentart, also landet es im Posteingang.',action:()=>{openView('purchasing');state.selected='move';render();}},
@@ -87,15 +87,11 @@ function renderRows(docs){
   if(!docs.length)return '<p class="empty">Keine lesbaren Dokumente gefunden. Passe die Suche oder die Filter an.</p>';if(!state.resultGroup)return docs.map(row).join('');
   const g=state.resultGroup,isDate=g.startsWith('date:'),mon=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],dkey=d=>{const[dd,mm,yy]=d.date.split('.');return g==='date:year'?yy:g==='date:month'?yy+'-'+mm:yy+'-'+mm+'-'+dd;},dlabel=k=>{const[yy,mm,dd]=k.split('-');return g==='date:year'?yy:g==='date:month'?mon[+mm-1]+' '+yy:dd+'.'+mm+'.'+yy;};const buckets=new Map();(isDate?[...docs].sort((a,b)=>dkey(b).localeCompare(dkey(a))):docs).forEach(d=>{const label=isDate?dlabel(dkey(d)):d.cats.filter(id=>categories[id].parent===g&&readableCategory(id)).map(id=>categories[id].name).join(' · ')||'Ohne weitere Zuordnung';if(!buckets.has(label))buckets.set(label,[]);buckets.get(label).push(d);});return [...buckets].map(([label,items])=>`<h3 class="result-group-heading">${esc(label)} <span>${items.length}</span></h3>${items.map(row).join('')}`).join('');
 }
-function renderMenu(){
-  const active=id=>state.page==='archive'&&state.cabinets.find(c=>c.id===id)?.views.some(v=>v.id===state.viewId),cab=(c,pinned)=>{const open=state.menuOpen.includes(c.id);return `<div class="cabinet ${active(c.id)?'active':''}"><div class="cabinet-title"><button class="cabinet-head" type="button" data-action="toggle-cabinet" data-cab="${c.id}" aria-expanded="${open}"><span>${open?'▾':'▸'}</span> ${esc(c.name)}</button>${pinned?`<button class="unpin" type="button" data-action="unpin" data-cabinet-id="${c.id}" aria-label="${esc(c.name)} aus dem Schnellzugriff entfernen" title="Aus dem Schnellzugriff entfernen">×</button>`:''}</div>${open?c.views.map(v=>`<button class="nav-view ${v.id===state.viewId&&state.page==='archive'?'selected':''}" type="button" data-view="${v.id}" ${v.id===state.viewId&&state.page==='archive'?'aria-current="true"':''}>${esc(v.name)}</button>`).join('')||'<p class="nav-empty">Noch keine Ansicht.</p>':''}</div>`;};
-  const recent=state.opened.map(id=>state.cabinets.find(c=>c.id===id)).filter(Boolean),more=state.cabinets.filter(c=>!recent.includes(c));
-  keepFocus($('#cabinet-menu'),()=>{$('#cabinets').innerHTML=recent.map(c=>cab(c,true)).join('')||'<p class="nav-empty">Noch kein Schrank geöffnet.</p>';$('#cabinets-more').innerHTML=more.map(c=>cab(c,false)).join('')||'<p class="nav-empty">Alle Schränke sind im Schnellzugriff.</p>';});
-}
+function renderMenu(){}
 function renderChrome(){
   $('#nav-home').classList.toggle('selected',state.page==='home');$('#admin-nav').hidden=!profiles[state.role]?.admin;$('#admin-nav').classList.toggle('selected',state.page==='admin');
-  $('#nav-cabinets').setAttribute('aria-expanded',state.menu);$('#nav-cabinets').classList.toggle('selected',state.menu);$('#nav-categories').setAttribute('aria-expanded',state.panel);$('#nav-categories').classList.toggle('selected',state.panel);
-  $('#cabinet-menu').hidden=!state.menu;$('#category-panel').hidden=!state.panel;$('#backdrop').hidden=!state.menu;
+  $('#nav-categories').setAttribute('aria-expanded',state.panel);$('#nav-categories').classList.toggle('selected',state.panel);
+  $('#category-panel').hidden=!state.panel;$('#backdrop').hidden=!state.menu;
   for(const t of ['filter','group']){$(`#tab-${t}`).setAttribute('aria-selected',state.tab===t);$(`#tab-${t}`).classList.toggle('selected',state.tab===t);$(`#pane-${t}`).hidden=state.tab!==t;}
   $('#context-search').hidden=$('#global-from-context').hidden=!(state.searchOpen||state.query);renderMenu();
 }
@@ -225,8 +221,7 @@ $('#admin-screen').addEventListener('change',event=>{const box=event.target.clos
 $('#global-search').addEventListener('input',event=>{pause();state.globalQuery=event.target.value;if(state.page!=='home'){state.page='home';state.selected=null;state.menu=false;}render();});
 $('#without').addEventListener('change',event=>{pause();state.without=event.target.value?[event.target.value]:[];render();});
 $('#cat-search').addEventListener('input',applyCatSearch);
-document.addEventListener('keydown',event=>{if(event.key!=='Escape'||$('#modal').open)return;if(state.menu){state.menu=false;render();$('#nav-cabinets').focus();}else if(state.panel){state.panel=false;render();$('#nav-categories').focus();}});
-document.addEventListener('click',event=>{if(state.menu&&!event.composedPath().some(n=>n.id==='cabinet-menu'||n.id==='nav-cabinets')){state.menu=false;render();}});
+document.addEventListener('keydown',event=>{if(event.key!=='Escape'||$('#modal').open)return;if(state.panel){state.panel=false;render();$('#nav-categories').focus();}});
 $('#backdrop').addEventListener('click',()=>{state.menu=false;state.panel=false;render();});
 addEventListener('resize',()=>renderChrome());
 document.addEventListener('dragstart',event=>{const chip=event.target.closest('[data-filter-category], [data-category]');if(!chip)return;const id=chip.dataset.filterCategory||chip.dataset.category;if(!readableCategory(id)){event.preventDefault();return;}pause();dragPayload={category:id,sourceGroup:chip.dataset.sourceGroup||null};event.dataTransfer.setData('application/x-registratur-category',JSON.stringify(dragPayload));event.dataTransfer.setData('text/plain',id);event.dataTransfer.effectAllowed=dragPayload.sourceGroup?'move':'copy';});
