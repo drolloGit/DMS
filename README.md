@@ -12,7 +12,7 @@ Eine feste Kopfzeile enthält Logo „DMS“, Start (Haus), **Kategorien**, für
 
 - **Lupe:** Sie fokussiert das Suchfeld in der Kopfzeile; Eingaben dort suchen auf jeder Seite global. In einer Dokumentenansicht öffnet sie die Suche innerhalb der aktuellen Kriterien; „Alle Dokumente“ übernimmt den Suchtext in die globale Suche. Aus der Verwaltung führt sie zur globalen Suche.
 - **Kategorien** öffnet unter der Kopfzeile ein Panel über die volle Breite mit Kategoriesuche und den Reitern „Filtern“ und „Gruppieren“; Schränke oder Trefferliste rücken nach unten.
-- **Filtern:** Ein Klick wählt eine Kategorie aus, ein weiterer Klick hebt sie auf. Kategorien derselben Obergruppe werden mit ODER, verschiedene Obergruppen mit UND verbunden (Finanzen, Rechnungen, Verträge ergeben `21 · Finanzen UND (Rechnungen ODER Verträge)`). Die Kriterien erscheinen auch bei geschlossenem Panel als entfernbare Chips; „Filter zurücksetzen“ löscht alle. Die erste Auswahl auf Start oder in der Verwaltung öffnet die freie Suche und übernimmt den Suchtext. In gespeicherten Ansichten gilt eine Änderung erst nach „Ansicht speichern“.
+- **Filtern:** Ein Klick wählt eine Kategorie aus, ein weiterer Klick hebt sie auf. Kategorien derselben Obergruppe werden mit ODER, verschiedene Obergruppen mit UND verbunden (Finanzen, Rechnungen, Verträge ergeben `21 · Finanzen UND (Rechnungen ODER Verträge)`). Die Kriterien erscheinen auch bei geschlossenem Panel als entfernbare Chips; „Filter zurücksetzen“ löscht alle. Der Schalter „Nur genau diese Kategorien“ zeigt nur Dokumente, die keine weiteren Kategorien tragen; er wird mit der Ansicht gespeichert. Die erste Auswahl auf Start oder in der Verwaltung öffnet die freie Suche und übernimmt den Suchtext. In gespeicherten Ansichten gilt eine Änderung erst nach „Ansicht speichern“.
 - **Gruppieren:** Kategorien oder Datum (Jahr, Monat, Tag), unabhängig von den Filtern, als Chip über der Liste.
 - **Demo:** Vorführung, Demo-Steuerung und Rechte-Schalter erscheinen nur mit `index.html?demo`.
 
@@ -42,7 +42,7 @@ Die Volltextsuche durchsucht hinterlegte Dokumenttexte, Titel, Aktenzeichen, Abs
 
 „Kategorien ändern“ ersetzt Verschieben und Kategorisieren: Per Checkliste lassen sich beliebige Kategorien setzen oder entfernen, auch aus einer anderen Einheit („Weitergabe“). Entfernte Kategorien bleiben an der Dokumentzeile als frühere Zuordnung sichtbar. Wer ein Dokument nicht mehr lesen darf, sieht es danach nicht mehr.
 
-Es gibt keinen Sonderfall „Posteingang“. Ein Posteingang ist eine gespeicherte Ansicht mit der Bedingung „ohne Kategorie aus Gruppe …“, zum Beispiel „10 · Zentrale Dienste“ ohne Dokumentart. Die Bedingung steht unter den Filtern und wird mit der Ansicht gespeichert.
+Es gibt keinen Sonderfall „Posteingang“. Ein Posteingang ist eine gespeicherte Ansicht mit der Bedingung „ohne Kategorie aus Gruppe …“, zum Beispiel „10 · Zentrale Dienste“ ohne Dokumentart. Die Bedingung ist in den vorbereiteten Ansichten hinterlegt und wird mit der Ansicht gespeichert.
 
 ## Verwaltung: Benutzer, Rechte und Kategorien
 
