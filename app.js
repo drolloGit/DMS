@@ -108,7 +108,7 @@ function render(){
   if(state.page==='admin'&&!profiles[state.role]?.admin)state.page='home';
   document.body.dataset.role=state.role;renderProfiles();
   document.querySelectorAll('.profiles [data-role]').forEach(b=>{const active=b.dataset.role===state.role;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);});
-  $('#home-screen').hidden=state.page!=='home';$('#archive-screen').hidden=state.page!=='archive';$('#admin-screen').hidden=state.page!=='admin';$('#view-title').parentElement.hidden=state.page==='home';
+  $('#home-screen').hidden=state.page!=='home';$('#archive-screen').hidden=state.page!=='archive';$('#admin-screen').hidden=state.page!=='admin';$('#criteria-bar').hidden=state.page==='admin';$('#view-title').parentElement.hidden=state.page==='home';
   $('#view-title').textContent=state.page==='admin'?'Benutzer, Rechte und Kategorien':currentView()?.name||'Freie Suche';
   $('#view-description').textContent=state.page==='admin'?'Lege Benutzer an, steuere Leserechte je Kategorie und pflege die Kategorienstruktur.':'';
   renderChrome();renderTour();renderFilters();
