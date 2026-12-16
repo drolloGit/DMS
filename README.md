@@ -8,10 +8,10 @@ Die Startseite bietet Volltextsuche und vier vorbereitete Aktenschränke mit ins
 
 ## Kopfzeile und Bedienung
 
-Eine feste Kopfzeile enthält Logo, Start (Haus), Suche (Lupe), **Aktenschränke**, **Kategorien**, für Administratoren das Zahnrad und rechts die Benutzerumschaltung. Escape schließt Menü oder Panel und gibt den Fokus zurück.
+Eine feste Kopfzeile enthält Logo, Start (Haus), **Aktenschränke**, **Kategorien**, für Administratoren das Zahnrad, das Suchfeld (mit Lupe) und rechts die Benutzerumschaltung. Escape schließt Menü oder Panel und gibt den Fokus zurück.
 
-- **Lupe:** Auf der Startseite fokussiert sie die große Suche. In einer Dokumentenansicht öffnet sie die Suche innerhalb der aktuellen Kriterien; „Alle Dokumente“ übernimmt den Suchtext in die globale Suche. Aus der Verwaltung führt sie zur globalen Suche.
-- **Kategorien** öffnet rechts ein Panel mit Kategoriesuche und den Reitern „Filtern“ und „Gruppieren“. Auf schmalen Bildschirmen liegt es als Überlagerung über der Seite.
+- **Lupe:** Sie fokussiert das Suchfeld in der Kopfzeile; Eingaben dort suchen auf jeder Seite global. In einer Dokumentenansicht öffnet sie die Suche innerhalb der aktuellen Kriterien; „Alle Dokumente“ übernimmt den Suchtext in die globale Suche. Aus der Verwaltung führt sie zur globalen Suche.
+- **Kategorien** öffnet unter der Kopfzeile ein Panel über die volle Breite mit Kategoriesuche und den Reitern „Filtern“ und „Gruppieren“; Schränke oder Trefferliste rücken nach unten.
 - **Filtern:** Ein Klick wählt eine Kategorie aus, ein weiterer Klick hebt sie auf. Kategorien derselben Obergruppe werden mit ODER, verschiedene Obergruppen mit UND verbunden (Finanzen, Rechnungen, Verträge ergeben `21 · Finanzen UND (Rechnungen ODER Verträge)`). Die Kriterien erscheinen auch bei geschlossenem Panel als entfernbare Chips; „Filter zurücksetzen“ löscht alle. Die erste Auswahl auf Start oder in der Verwaltung öffnet die freie Suche und übernimmt den Suchtext. In gespeicherten Ansichten gilt eine Änderung erst nach „Ansicht speichern“.
 - **Gruppieren:** Kategorien oder Datum (Jahr, Monat, Tag), unabhängig von den Filtern, als Chip über der Liste.
 - **Demo:** Vorführung, Demo-Steuerung und Rechte-Schalter erscheinen nur mit `index.html?demo`.
